@@ -26,6 +26,14 @@
    npm test
    ```
 
+5. **修改转写逻辑时**：`extension/transcribe.js` 供单元测试引用；**实际注入页面的是 `extension/content.js` 内嵌的同名逻辑**（经典脚本，兼容所有 Chrome 版本）。请两处同步修改。
+
+## 故障排除
+
+- **完全无效果**：在 `chrome://extensions` 打开「开发者模式」，点本扩展的「错误」查看是否有报错。旧版 Chrome 曾无法加载 **ESM 内容脚本**（`import`），当前已改为单文件经典脚本。
+- **本地 `file://` 页面不生效**：在扩展详情页打开「允许访问文件网址」。
+- **映射加载失败**：确认已运行 `npm run build:map`，且 `extension/data/hangul-map.json` 存在。
+
 ## 权限说明
 
 - `storage`：保存开关与选项。

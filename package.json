@@ -6,5 +6,8 @@
   "scripts": {
     "build:map": "node scripts/build-map.mjs",
     "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "pinyin": "^4.0.0"
   }
 }
