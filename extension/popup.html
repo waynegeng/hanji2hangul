@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>汉字转谚文</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        min-width: 220px;
+        margin: 12px;
+        font-size: 14px;
+      }
+      button {
+        width: 100%;
+        padding: 8px;
+        cursor: pointer;
+      }
+      a {
+        display: block;
+        margin-top: 10px;
+        font-size: 12px;
+      }
+      .muted {
+        color: #666;
+        font-size: 12px;
+        margin-top: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <button id="toggle" type="button">切换启用</button>
+    <a id="opts" href="#">扩展选项</a>
+    <p class="muted" id="status"></p>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

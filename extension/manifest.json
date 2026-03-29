@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "汉字转谚文 (Hanji→Hangul)",
+  "version": "1.0.0",
+  "description": "按韩语汉字音将页面中的汉字转写为谚文（非翻译）。",
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "汉字转谚文"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "type": "module",
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ]
+}

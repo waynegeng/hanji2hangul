@@ -1,0 +1,10 @@
+{
+  "name": "hanji2hangul",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:map": "node scripts/build-map.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

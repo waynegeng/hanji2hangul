@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>汉字转谚文 — 选项</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 520px;
+        margin: 24px;
+        line-height: 1.5;
+      }
+      label {
+        display: block;
+        margin: 12px 0 4px;
+      }
+      select {
+        width: 100%;
+        padding: 6px;
+      }
+      fieldset {
+        border: 1px solid #ccc;
+        margin-top: 16px;
+        padding: 12px 16px;
+      }
+      .hint {
+        font-size: 12px;
+        color: #555;
+      }
+      #saved {
+        color: green;
+        font-size: 13px;
+        margin-top: 12px;
+        min-height: 1.2em;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>汉字转谚文</h1>
+    <p class="hint">
+      将网页中的汉字按韩语汉字音（Unihan kHangul）转写为谚文。此为字级音读，非翻译；复合词实际读法可能不同。
+    </p>
+    <fieldset>
+      <legend>无映射汉字</legend>
+      <label for="unmapped">处理方式</label>
+      <select id="unmapped">
+        <option value="keep">保留原字</option>
+        <option value="replacement">替换为 U+FFFD（�）</option>
+        <option value="skip">删除该字</option>
+      </select>
+    </fieldset>
+    <fieldset>
+      <legend>页面范围</legend>
+      <label><input type="checkbox" id="processPreCode" /> 同时处理 &lt;pre&gt; / &lt;code&gt; 内文字</label>
+      <label><input type="checkbox" id="observeMutations" /> 监听 DOM 变化（SPA 动态内容）</label>
+      <label><input type="checkbox" id="devLogUnmapped" /> 在控制台记录无映射字符（开发用）</label>
+    </fieldset>
+    <p id="saved"></p>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>
