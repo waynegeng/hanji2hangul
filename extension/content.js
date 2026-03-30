@@ -87,6 +87,9 @@ let hangulMap = null;
 let mappingVersion = "";
 let loadPromise = null;
 
+/** 保存已处理文本节点的原始内容，用于关闭时原地还原 */
+const originalTextMap = new Map();
+
 function loadHangulMap() {
   if (loadPromise) return loadPromise;
   loadPromise = (async () => {
@@ -151,6 +154,7 @@ function collectTextNodes(root, processPreCode, out = []) {
 function processTextNode(textNode, map, settings) {
   const raw = textNode.nodeValue;
   if (!raw || !textContainsHan(raw)) return;
+  if (!originalTextMap.has(textNode)) originalTextMap.set(textNode, raw);
   const opts = {
     unmappedBehavior: settings.unmappedBehavior,
     replacementChar: "\uFFFD",
@@ -194,6 +198,14 @@ function disconnectObserver() {
     observer.disconnect();
     observer = null;
   }
+}
+
+function revertPage() {
+  disconnectObserver();
+  for (const [node, original] of originalTextMap) {
+    if (node.isConnected) node.nodeValue = original;
+  }
+  originalTextMap.clear();
 }
 
 function setupObserver(map, settings) {
@@ -240,8 +252,11 @@ chrome.storage.onChanged.addListener((changes, area) => {
   const oldS = changes.settings.oldValue;
   const newS = changes.settings.newValue;
   if (oldS?.enabled === newS?.enabled) return;
-  disconnectObserver();
-  location.reload();
+  if (newS?.enabled) {
+    applyPage();
+  } else {
+    revertPage();
+  }
 });
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {

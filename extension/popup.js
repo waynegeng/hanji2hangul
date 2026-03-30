@@ -25,7 +25,7 @@ document.getElementById("toggle")?.addEventListener("click", async () => {
   const s = await loadSettings();
   await saveSettings({ enabled: !s.enabled });
   const next = await loadSettings();
-  setStatus(next.enabled ? "已启用（页面将自动刷新）" : "已关闭（页面将自动刷新）");
+  setStatus(next.enabled ? "已启用" : "已关闭");
 });
 
 document.getElementById("opts")?.addEventListener("click", (e) => {

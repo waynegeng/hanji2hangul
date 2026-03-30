@@ -1,0 +1,55 @@
+---
+description: hanji2hangul 项目核心约束与开发规范（Chrome 扩展 + 构建脚本）
+alwaysApply: true
+---
+
+# hanji2hangul 项目规范
+
+## 关键双文件同步规则
+
+`extension/transcribe.js` 是供单元测试（`test/transcribe.test.mjs`）引用的 ES Module；
+`extension/content.js` 是实际注入页面的经典脚本（非 module），内嵌了相同的转写逻辑。
+
+**修改转写函数（`isHanCodePoint`、`transcribeText`、`mapFromJsonObject`）时，必须同时更新两个文件，保持逻辑一致。**
+
+```js
+// transcribe.js 使用 export（ESM）
+export function transcribeText(...) {}
+
+// content.js 直接定义，不使用 import/export
+function transcribeText(...) {}
+```
+
+## 映射构建规则
+
+- 映射来源：`Unihan_Readings.txt`（kHangul 字段）+ `Unihan_Variants.txt`（简繁变体填充）
+- 构建命令：`npm run build:map`（需网络下载 Unihan.zip，约 8MB，已缓存则跳过）
+- 修改 `scripts/build-map.mjs` 后必须重新执行构建并提交新的 `extension/data/hangul-map.json`
+- `normalizeHangul`：取空格分隔首读音，去掉 `:N`/`:M` 来源后缀，**不改变此逻辑**
+
+## 简繁变体填充顺序
+
+1. 先从 `Unihan_Readings.txt` 收集直接 kHangul
+2. 再从 `Unihan_Variants.txt` 读取 `kTraditionalVariant`（简体→繁体）和 `kSimplifiedVariant`（繁体→简体）
+3. 无直接映射的简体字从繁体借用，无直接映射的繁体字从简体借用；**已有映射的不覆盖**
+
+## 启用/关闭行为（content.js）
+
+- `originalTextMap: Map<Text, string>` 存储已处理节点的原始汉字内容
+- **启用时**（`enabled: false → true`）：调用 `applyPage()`，不刷新页面
+- **关闭时**（`enabled: true → false`）：调用 `revertPage()` 原地还原，不刷新页面
+- `revertPage()` 负责：断开观察器、恢复所有节点原始值、清空 `originalTextMap`
+- **不得在 `storage.onChanged` 中调用 `location.reload()`**
+
+## Chrome 扩展约束
+
+- Manifest V3；`content.js` 必须是经典脚本（非 ESM），不能使用顶层 `import`
+- `background.js` 是 service worker（`"type": "module"`），可使用 ESM
+- 不得在内容脚本中使用 `document.write`、同步 XHR 或阻塞主线程的操作
+- 文本节点批量处理使用 `requestIdleCallback`（batchSize=80）避免卡顿
+
+## 测试要求
+
+- 修改 `transcribe.js` 逻辑 → 更新 `test/transcribe.test.mjs`
+- 修改 `build-map.mjs` → 重新构建并更新 `test/build-map.test.mjs`
+- 运行：`npm test`（Node.js 内置测试运行器）
