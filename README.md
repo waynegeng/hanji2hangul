@@ -51,4 +51,5 @@
 
 ## 许可与数据
 
+- 本项目代码与文档采用 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 许可（详见 `LICENSE`）。
 - 映射数据来自 Unicode Character Database，使用须遵守 [Unicode 使用条款](https://www.unicode.org/terms_of_use.html)。
